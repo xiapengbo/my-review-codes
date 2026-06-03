@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ file.name }} · 代码复习站{% endblock %}
+
+{% block head %}
+{% if css %}<style>{{ css }}</style>{% endif %}
+<style>
+    .file-header {
+        background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: 14px 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .file-header .name { font-size: 16px; font-weight: 600; flex: 1; word-break: break-all; }
+    .file-header .meta { font-size: 12px; color: var(--text-dim); display: flex; gap: 12px; flex-wrap: wrap; }
+    .file-header .actions { display: flex; gap: 6px; }
+    .file-body { background: #1e1e1e; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; overflow-x: auto; }
+    .file-body pre { padding: 16px; font-size: 13px; line-height: 1.6; overflow-x: auto; }
+    .codehilite { background: transparent !important; padding: 0 !important; }
+    .codehilite pre { background: transparent !important; }
+    .codehilite .linenos { color: #646464 !important; padding-right: 16px !important; user-select: none; border-right: 1px solid #333; margin-right: 16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set icons = {'code':'📄','doc':'📝','image':'🖼️','config':'⚙️','script':'▶️','notebook':'📓','pdf':'📕','other':'📎'} %}
+<div class="file-header">
+    <span style="font-size: 24px;">{{ icons.get(file.file_type, '📎') }}</span>
+    <div class="name">{{ file.name }}</div>
+    <div class="meta">
+        <span>{{ file.size }}</span>
+        {% if file.lines %}<span>{{ file.lines }} 行</span>{% endif %}
+    </div>
+    <div class="actions">
+        <a href="{{ url_for('download_file', filepath=file.path) }}" class="btn btn-outline" download>⬇️ 下载</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline">← 返回</a>
+    </div>
+</div>
+
+<div class="file-body">
+    {% if content %}{{ content | safe }}{% else %}<div class="empty"><p style="padding:40px;color:var(--text-dim)">无法预览此文件</p></div>{% endif %}
+</div>
+{% endblock %}

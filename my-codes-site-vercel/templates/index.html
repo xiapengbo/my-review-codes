@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}浏览 · 代码复习站{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{{ url_for('index') }}">📂 根目录</a>
+    {% for crumb in breadcrumbs %}
+    <span class="sep">›</span>
+    <a href="{{ url_for('index', dir=crumb.path) }}">{{ crumb.name }}</a>
+    {% endfor %}
+    {% if current_dir %}<span class="sep">›</span><span class="current">{{ current_dir.split('/')[-1] }}</span>{% endif %}
+</div>
+
+{% if files %}
+<ul class="file-list">
+{% for item in files %}
+    <li class="file-item">
+        {% if item.type == 'dir' %}
+        <span class="icon dir">📁</span>
+        <div class="info">
+            <div class="name"><a href="{{ url_for('index', dir=item.path) }}">{{ item.name }}</a></div>
+        </div>
+        <div class="actions">
+            <a href="{{ url_for('upload', dir=item.path) }}">📤 上传至此</a>
+        </div>
+        {% else %}
+        {% set icons = {'code':'📄','doc':'📝','image':'🖼️','config':'⚙️','script':'▶️','notebook':'📓','pdf':'📕','other':'📎'} %}
+        <span class="icon {{ item.file_type }}">{{ icons.get(item.file_type, '📎') }}</span>
+        <div class="info">
+            <div class="name"><a href="{{ url_for('view_file', filepath=item.path) }}">{{ item.name }}</a></div>
+            <div class="meta">{{ item.size_human }} · {{ item.modified }}</div>
+        </div>
+        <div class="actions">
+            <a href="{{ url_for('view_file', filepath=item.path) }}">👁️</a>
+            <a href="{{ url_for('download_file', filepath=item.path) }}" download>⬇️</a>
+            <button class="del" onclick="deleteFile('{{ item.path }}')">🗑️</button>
+        </div>
+        {% endif %}
+    </li>
+{% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+    <div class="big-icon">📂</div>
+    <h3>这里还没有文件</h3>
+    <p style="color: var(--text-dim); margin-bottom: 16px;">去 GitHub 上传你的代码，或者从网页上传吧！</p>
+    <a href="{{ url_for('upload', dir=current_dir) }}" class="btn btn-primary">📤 上传文件</a>
+</div>
+{% endif %}
+{% endblock %}

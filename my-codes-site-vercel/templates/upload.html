@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}上传 · 代码复习站{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{{ url_for('index') }}">📂 根目录</a>
+    {% if current_dir %}
+    {% set parts = current_dir.split('/') %}
+    {% for i in range(parts|length) %}
+    <span class="sep">›</span>
+    <a href="{{ url_for('index', dir='/'.join(parts[:i+1])) }}">{{ parts[i] }}</a>
+    {% endfor %}
+    {% endif %}
+    <span class="sep">›</span><span class="current">上传文件</span>
+</div>
+
+{% if message %}<div class="msg {{ category }}">{{ message }}</div>{% endif %}
+
+<div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;">
+    <h3 style="margin-bottom: 16px;">📤 上传文件</h3>
+    {% if current_dir %}
+    <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 12px;">上传到：<code style="background: var(--bg); padding: 2px 6px; border-radius: 4px;">/{{ current_dir }}/</code></p>
+    {% endif %}
+    <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 12px;">💡 文件会上传到 GitHub 仓库，永久保存</p>
+
+    <form method="post" enctype="multipart/form-data">
+        <div style="border: 2px dashed var(--border); border-radius: var(--radius); padding: 40px 20px; text-align: center; margin-bottom: 16px;" id="dropZone">
+            <div style="font-size: 48px; margin-bottom: 8px;">📄</div>
+            <p style="margin-bottom: 8px;">拖拽文件到此处，或点击选择</p>
+            <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 16px;">每次提交会直接推到你的 GitHub 仓库</p>
+            <input type="file" name="files" multiple id="fileInput" style="display: none;">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">选择文件</button>
+            <span id="fileCount" style="margin-left: 12px; font-size: 13px; color: var(--text-dim);"></span>
+        </div>
+        <script>
+        (function(){
+            const dz = document.getElementById('dropZone'), fi = document.getElementById('fileInput'), fc = document.getElementById('fileCount');
+            dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='var(--accent)';dz.style.background='rgba(124,92,252,0.1)'});
+            dz.addEventListener('dragleave',()=>{dz.style.borderColor='var(--border)';dz.style.background='transparent'});
+            dz.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='var(--border)';dz.style.background='transparent';fi.files=e.dataTransfer.files;fc.textContent='已选择 '+fi.files.length+' 个文件'});
+            fi.addEventListener('change',()=>{fc.textContent=fi.files.length>0?'已选择 '+fi.files.length+' 个文件':''});
+        })();
+        </script>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">⬆️ 上传到 GitHub</button>
+            <a href="{{ url_for('index', dir=current_dir) }}" class="btn btn-outline">← 返回</a>
+        </div>
+    </form>
+</div>
+
+{% if current_dir == '' or not current_dir %}
+<div style="margin-top: 24px;">
+    <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px;">
+        <h4 style="margin-bottom: 8px;">💡 新建目录</h4>
+        <form id="mkdirForm" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="dirName" placeholder="输入目录名…"
+                   style="flex:1; min-width: 120px; padding: 7px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px;">
+            <button type="submit" class="btn btn-outline">📁 创建</button>
+        </form>
+    </div>
+</div>
+<script>
+document.getElementById('mkdirForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('dirName').value.trim();
+    if (!name) return;
+    fetch('/mkdir', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:name, parent:'{{ current_dir }}'})})
+    .then(r=>r.json()).then(d=>{if(d.status==='ok'){document.getElementById('dirName').value='';location.reload()}else alert(d.message)});
+});
+</script>
+{% endif %}
+{% endblock %}

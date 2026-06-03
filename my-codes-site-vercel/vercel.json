@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/app.py": {
+      "memory": 512,
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/app.py" }
+  ]
+}
